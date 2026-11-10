@@ -3,7 +3,7 @@
 ESPALIER_ATTENTION chooses it: flash (FlashAttention-4, exact, the default), sdpa, ck_int8 (Comfy Kitchen, 8-bit) or sa3
 (SageAttention 3, FP4). A lossy kernel only sees batches: the many short windows of Hi3D's VAE stay on FlashAttention.
 """
-import functools, importlib, os, sys, types
+import functools, importlib, importlib.machinery, os, sys, types
 
 import torch
 from torch.nn import functional as F
@@ -13,6 +13,7 @@ try:
     from flash_attn.cute import flash_attn_func, flash_attn_varlen_func
 except ImportError:  # CuTeDSL, which FlashAttention-4 needs, has no Python 3.15 build yet
     flash_attn = types.ModuleType("flash_attn")
+    flash_attn.__spec__ = importlib.machinery.ModuleSpec("flash_attn", None)  # transformers looks it up with find_spec
     sys.modules["flash_attn"] = flash_attn
     flash_attn_func = flash_attn_varlen_func = None
 
